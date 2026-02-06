@@ -9,9 +9,9 @@ class Vache:
     POIDS_MIN_PANSE = 2.0
     RENDEMENT_RUMINATION = 0.25
     AGE_NAISSANCE= 0
-    RENDEMENT_RUMINATION=0
+    RENDEMENT_RUMINATION=0.25
 
-    _NEXT_ID = 1
+    NEXT_ID = 1
 
     def __init__(self, petit_nom: str, poids: float = 0.0):
         self._petit_nom = petit_nom

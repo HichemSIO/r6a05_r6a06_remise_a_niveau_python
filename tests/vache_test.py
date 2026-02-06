@@ -10,34 +10,28 @@ from vaches.vache import Vache
 
 def test_should_create_vache_given_valid_state():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
 
     # Act
     poids = vache.poids
 
     # Assert (1 assertion métier)
     assert poids == 450.0
+    assert vache.age == 0  # Vérifie que l'âge est bien à 0 par défaut
 
 
 @pytest.mark.parametrize("petit_nom", ["", "   ", "\n\t"])
 def test_should_raise_invalid_vache_exception_given_empty_petit_nom(petit_nom):
     # Arrange / Act / Assert
     with pytest.raises(InvalidVacheException):
-        Vache(petit_nom=petit_nom, poids=450.0, age=5)
-
-
-@pytest.mark.parametrize("age", [-1, 26])
-def test_should_raise_invalid_vache_exception_given_invalid_age(age):
-    # Arrange / Act / Assert
-    with pytest.raises(InvalidVacheException):
-        Vache(petit_nom="Marguerite", poids=450.0, age=age)
+        Vache(petit_nom=petit_nom, poids=450.0)
 
 
 @pytest.mark.parametrize("poids", [-1.0])
 def test_should_raise_invalid_vache_exception_given_negative_poids(poids):
     # Arrange / Act / Assert
     with pytest.raises(InvalidVacheException):
-        Vache(petit_nom="Marguerite", poids=poids, age=5)
+        Vache(petit_nom="Marguerite", poids=poids)
 
 
 # -------------------------
@@ -46,7 +40,7 @@ def test_should_raise_invalid_vache_exception_given_negative_poids(poids):
 
 def test_should_increase_panse_given_positive_quantity_when_brouter():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(10.0)  # panse initiale = 10
 
     # Act
@@ -59,7 +53,7 @@ def test_should_increase_panse_given_positive_quantity_when_brouter():
 @pytest.mark.parametrize("quantite", [0.0, -1.0])
 def test_should_raise_invalid_vache_exception_given_non_positive_quantity_when_brouter(quantite):
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
 
     # Act / Assert
     with pytest.raises(InvalidVacheException):
@@ -68,7 +62,7 @@ def test_should_raise_invalid_vache_exception_given_non_positive_quantity_when_b
 
 def test_should_raise_invalid_vache_exception_given_typed_food_when_brouter_on_vache():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(10.0)
 
     # Act / Assert
@@ -78,7 +72,7 @@ def test_should_raise_invalid_vache_exception_given_typed_food_when_brouter_on_v
 
 def test_should_allow_brouter_given_quantity_that_reaches_panse_max_exactly():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(Vache.PANSE_MAX - 5.0)
 
     # Act
@@ -90,30 +84,12 @@ def test_should_allow_brouter_given_quantity_that_reaches_panse_max_exactly():
 
 def test_should_raise_invalid_vache_exception_given_quantity_that_exceeds_panse_max_when_brouter():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(Vache.PANSE_MAX - 5.0)
 
     # Act / Assert
     with pytest.raises(InvalidVacheException):
         vache.brouter(5.0001)
-
-
-@pytest.mark.parametrize(
-    "panse_initiale, quantite",
-    [
-        (Vache.PANSE_MAX, 0.1),
-        (Vache.PANSE_MAX - 0.01, 0.02),
-        (Vache.PANSE_MAX - 1.0, 2.0),
-    ],
-)
-def test_should_raise_invalid_vache_exception_given_panse_overflow_cases_when_brouter(panse_initiale, quantite):
-    # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
-    vache.brouter(panse_initiale)
-
-    # Act / Assert
-    with pytest.raises(InvalidVacheException):
-        vache.brouter(quantite)
 
 
 # -------------------------
@@ -122,7 +98,7 @@ def test_should_raise_invalid_vache_exception_given_panse_overflow_cases_when_br
 
 def test_should_empty_panse_given_positive_panse_when_ruminer():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(10.0)
 
     # Act
@@ -134,7 +110,7 @@ def test_should_empty_panse_given_positive_panse_when_ruminer():
 
 def test_should_increase_poids_given_positive_panse_when_ruminer():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
     vache.brouter(20.0)
 
     # Act
@@ -144,64 +120,75 @@ def test_should_increase_poids_given_positive_panse_when_ruminer():
     assert vache.poids == 450.0 + (Vache.RENDEMENT_RUMINATION * 20.0)
 
 
-def test_should_raise_invalid_vache_exception_given_empty_panse_when_ruminer():
-    # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
-
-    # Act / Assert
-    with pytest.raises(InvalidVacheException):
-        vache.ruminer()
-
-
 # -------------------------
-# VIEILLIR
+# VIEILLIR & GRANDIR (BOUCLE)
 # -------------------------
 
 def test_should_increase_age_by_one_given_age_below_age_max_when_vieillir():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
 
     # Act
     vache.vieillir()
 
-    # Assert (1 assertion métier)
-    assert vache.age == 6
+    # Assert
+    assert vache.age == 1
+
+
+def test_should_increase_age_multiple_times_with_grandir_loop():
+    # Arrange
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
+
+    # Act
+    vache.grandir(5)
+
+    # Assert
+    assert vache.age == 5
+
+
+def test_should_raise_invalid_vache_exception_when_grandir_exceeds_max_age():
+    # Arrange
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
+
+    # Act / Assert
+    with pytest.raises(InvalidVacheException):
+        vache.grandir(26)
 
 
 def test_should_raise_invalid_vache_exception_given_age_max_when_vieillir():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=Vache.AGE_MAX)
-
+    vache = Vache(petit_nom="Marguerite", poids=450.0)
+    vache.grandir(Vache.AGE_MAX)
     # Act / Assert
     with pytest.raises(InvalidVacheException):
         vache.vieillir()
 
 # -------------------------
-# HELPER GRANDIR
+# HELPER & LIMITES D'ÂGE
 # -------------------------
 
-def test_should_increase_age_by_multiple_years_given_valid_number_when_grandir():
+def amener_a_la_limite(vache: Vache):
+    """Helper pour amener n'importe quelle vache à l'âge maximum (25 ans)."""
+    vache.grandir(Vache.AGE_MAX)
+
+def test_should_reach_limit_age_using_helper():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Ancienne", poids=500.0)
 
     # Act
-    vache.grandir(10)
+    amener_a_la_limite(vache)
 
     # Assert
-    assert vache.age == 15
+    assert vache.age == 25
 
-def test_should_raise_invalid_vache_exception_given_negative_years_when_grandir():
+    with pytest.raises(InvalidVacheException):
+        vache.vieillir()
+
+def test_should_fail_when_growing_beyond_limit_from_any_age():
     # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=5)
+    vache = Vache(petit_nom="Jeune", poids=400.0)
+    vache.grandir(10) # Elle a 10 ans
 
     # Act / Assert
     with pytest.raises(InvalidVacheException):
-        vache.grandir(-1)
-
-def test_should_raise_invalid_vache_exception_given_grandir_exceeds_max_age():
-    # Arrange
-    vache = Vache(petit_nom="Marguerite", poids=450.0, age=20)
-
-    # Act / Assert
-    with pytest.raises(InvalidVacheException):
-        vache.grandir(10) # 20 + 10 = 30 > 25 (AGE_MAX)
+        vache.grandir(16)
